@@ -1,7 +1,10 @@
-# Kubernetes Chaos Simulator – randomfail
+# Kubernetes Chaos Simulator: randomfail (Go)
 
-randomfail ist ein absichtlich instabiler Golang‑Service zur Simulation realer Ausfallszenarien in Kubernetes‑Clustern.
-Der Dienst erzeugt automatisch oder manuell verschiedene Fehlerzustände und ermöglicht so das gezielte Testen von:
+randomfail ist ein absichtlich instabiler Golang‑Service zur Simulation realer Ausfallszenarien in Kubernetes‑Clustern. Der Dienst erzeugt automatisch oder manuell verschiedene Fehlerzustände, an denen sich Probes, Self‑Healing, Autoscaling und Graceful Shutdown beobachten lassen.
+
+Eine Variante in Python mit FastAPI liegt im Repo [randomfail](https://github.com/wlanboy/randomfail).
+
+Im Einzelnen lassen sich damit gezielt testen:
 
 - Liveness‑ und Readiness‑Probes
 - Self‑Healing‑Mechanismen

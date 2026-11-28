@@ -1,5 +1,33 @@
-## Helm install for randomfail chart
-This helm script installs the randmon fail deployment within a kubernetes cluster.
+# Helm-Chart: fail (randomfail-golang)
+
+Dieses Helm-Chart installiert den Go-Service randomfail in einem Kubernetes-Cluster. Es rendert ein Deployment mit Startup-, Liveness- und Readiness-Probes, einen ClusterIP-Service, ein Istio-Gateway mit VirtualService und optional ein cert-manager-Certificate für TLS am Gateway.
+
+## Wichtige Werte (`values.yaml`)
+
+| Key | Beschreibung | Default |
+|---|---|---|
+| `image.repository` / `image.tag` | Container-Image | `wlanboy/fail` / `latest` |
+| `replicaCount` | Anzahl Replicas | `1` |
+| `deploymentName` | Name des Deployments und Label `app` | `fail` |
+| `terminationGracePeriodSeconds` | Grace Period des Pods, sollte mindestens `chaos.sigtermDelay` plus einige Sekunden betragen | `35` |
+| `resources` | Requests und Limits, an den Limits greifen OOM_KILL und CPU_BURN | Requests `100m`/`64Mi`, Limits `200m`/`256Mi` |
+| `service.name` / `service.port` | Name und Port des Service | `fail-svc` / `8080` |
+| `chaos.enabled` | Automatischen Chaos-Zyklus aktivieren, bei `false` nur die manuellen `/chaos/*`-Endpunkte | `true` |
+| `chaos.interval` | Sekunden zwischen zwei Chaos-Zyklen | `300` |
+| `chaos.cpuBurnThreads` / `chaos.cpuBurnDuration` | Parallele CPU-Threads und Dauer in Sekunden für CPU_BURN | `2` / `120` |
+| `chaos.slowResponseDelay` | Künstliche Verzögerung pro Request in Sekunden (SLOW_RESPONSE) | `5` |
+| `chaos.sigtermDelay` | Sekunden bis zum Shutdown nach SIGTERM | `30` |
+| `chaos.readinessFlapInterval` | Sekunden zwischen zwei Readiness-Wechseln (READINESS_FLAP) | `20` |
+| `istio.gatewayName` / `istio.gatewayNamespace` | Name des Gateways und Namespace des TLS-Secrets | `failgo-gw` / `istio-ingress` |
+| `istio.hosts` | Hostnamen für Gateway und VirtualService | `fail.tp.lan`, `fail.gmk.lan`, `fail.localhost` |
+| `istio.terminationDrainDuration` | Wie lange der Envoy-Sidecar nach SIGTERM weiter routet | `35s` |
+| `istio.tls.secretName` | Name des TLS-Secrets für Certificate und Gateway | `fail-tls` |
+| `certManager.enabled` | cert-manager-Certificate erzeugen und HTTPS am Gateway aktivieren | `true` |
+| `certManager.issuerRef` | Issuer für das Certificate | `ClusterIssuer` `local-ca-issuer` |
+
+Die `chaos.*`-Werte setzt das Deployment als Umgebungsvariablen (`CHAOS_ENABLED`, `CHAOS_INTERVAL` usw.). Ihre Bedeutung beschreibt der Abschnitt „Konfiguration“ der [Haupt-README](../readme.md#konfiguration). Der Wert `istio.tls.enabled` steht in `values.yaml`, wird aber in keinem Template ausgewertet.
+
+## Installation
 
 ```bash
 helm install randomfail . -n randomfail --create-namespace
