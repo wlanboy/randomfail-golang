@@ -21,11 +21,12 @@ Dieses Helm-Chart installiert den Go-Service randomfail in einem Kubernetes-Clus
 | `istio.gatewayName` / `istio.gatewayNamespace` | Name des Gateways und Namespace des TLS-Secrets | `failgo-gw` / `istio-ingress` |
 | `istio.hosts` | Hostnamen für Gateway und VirtualService | `fail.tp.lan`, `fail.gmk.lan`, `fail.localhost` |
 | `istio.terminationDrainDuration` | Wie lange der Envoy-Sidecar nach SIGTERM weiter routet | `35s` |
+| `istio.tls.enabled` | HTTPS-Server (Port 443) am Gateway aktivieren | `true` |
 | `istio.tls.secretName` | Name des TLS-Secrets für Certificate und Gateway | `fail-tls` |
-| `certManager.enabled` | cert-manager-Certificate erzeugen und HTTPS am Gateway aktivieren | `true` |
+| `certManager.enabled` | cert-manager-Certificate für das TLS-Secret erzeugen, nur bei `istio.tls.enabled: true` | `true` |
 | `certManager.issuerRef` | Issuer für das Certificate | `ClusterIssuer` `local-ca-issuer` |
 
-Die `chaos.*`-Werte setzt das Deployment als Umgebungsvariablen (`CHAOS_ENABLED`, `CHAOS_INTERVAL` usw.). Ihre Bedeutung beschreibt der Abschnitt „Konfiguration“ der [Haupt-README](../readme.md#konfiguration). Der Wert `istio.tls.enabled` steht in `values.yaml`, wird aber in keinem Template ausgewertet.
+Die `chaos.*`-Werte setzt das Deployment als Umgebungsvariablen (`CHAOS_ENABLED`, `CHAOS_INTERVAL` usw.). Ihre Bedeutung beschreibt der Abschnitt „Konfiguration“ der [Haupt-README](../readme.md#konfiguration).
 
 ## Installation
 
@@ -33,10 +34,10 @@ Die `chaos.*`-Werte setzt das Deployment als Umgebungsvariablen (`CHAOS_ENABLED`
 helm install randomfail . -n randomfail --create-namespace
 ```
 
-Ohne cert-manager im Cluster (z. B. lokales kind) das Certificate abschalten:
+Ohne cert-manager im Cluster (z. B. lokales kind) das Certificate abschalten. Ohne eigenes TLS-Secret auch HTTPS am Gateway abschalten:
 
 ```bash
-helm install randomfail . -n randomfail --create-namespace --set certManager.enabled=false
+helm install randomfail . -n randomfail --create-namespace --set certManager.enabled=false --set istio.tls.enabled=false
 ```
 
 ```bash
